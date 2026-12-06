@@ -50,26 +50,26 @@ class DNSZoneSentinel:
                 "check": "SPF Sender Validation",
                 "status": "FAIL",
                 "severity": "HIGH",
-                "details": f"Missing SPF TXT record for {self.domain}.",
-                "remediation": "Publish RFC 7208 compliant SPF record with strict '-all' qualifier.",
+                "details": f"No SPF TXT record detected for {self.domain}.",
+                "remediation": f"Configure SPF TXT record: 'v=spf1 include:_spf.{self.domain} -all'",
                 "mitre_technique": "T1590.002"
             }
-        elif "+all" in spf_record.lower():
+        elif "+all" in spf_record:
             finding = {
                 "check": "SPF Sender Validation",
-                "status": "CRITICAL",
+                "status": "FAIL",
                 "severity": "CRITICAL",
-                "details": f"Permissive SPF qualifier '+all' detected! Any mail server globally can spoof emails as {self.domain}.",
-                "remediation": "Immediately replace '+all' with '-all' in SPF TXT record.",
+                "details": "Catastrophic SPF misconfiguration: '+all' allows ANY IP on earth to send authorized mail.",
+                "remediation": "Replace '+all' with hard-fail '-all' immediately.",
                 "mitre_technique": "T1590.002"
             }
-        elif "?all" in spf_record.lower():
+        elif "?all" in spf_record:
             finding = {
                 "check": "SPF Sender Validation",
                 "status": "WARN",
                 "severity": "MEDIUM",
-                "details": f"Neutral SPF qualifier '?all' in use. Provides no deliverability rejection against spoofed senders.",
-                "remediation": "Replace '?all' with strict hardfail '-all'.",
+                "details": "Permissive '?all' neutral directive reduces spam score enforcement.",
+                "remediation": "Upgrade directive to strict hard-fail '-all'.",
                 "mitre_technique": "T1590.002"
             }
         else:
@@ -77,23 +77,23 @@ class DNSZoneSentinel:
                 "check": "SPF Sender Validation",
                 "status": "PASS",
                 "severity": "LOW",
-                "details": f"Strict SPF policy active: {spf_record}",
-                "remediation": "Audit SPF include count regularly (must remain <= 10 DNS lookups).",
+                "details": f"SPF properly configured with strict fail policy: {spf_record}",
+                "remediation": "Keep SPF records trimmed below 10 DNS lookups.",
                 "mitre_technique": "T1590.002"
             }
         self.findings.append(finding)
         return finding
 
     def audit_caa(self, caa_records: List[str]) -> Dict[str, Any]:
-        """Audits DNS CAA (Certification Authority Authorization) records."""
+        """Audits CAA (Certificate Authority Authorization) records."""
         if not caa_records:
             finding = {
                 "check": "CAA Record Protection",
                 "status": "WARN",
                 "severity": "MEDIUM",
-                "details": f"No CAA records found for {self.domain}. Any public CA can issue SSL certificates for this perimeter.",
-                "remediation": f"Add CAA DNS records restricting issuance (e.g. 0 issue \"letsencrypt.org\"; 0 issuewild \";\").",
-                "mitre_technique": "T1596.002"
+                "details": f"No CAA records found for {self.domain}. Any public CA can issue certificates for this domain.",
+                "remediation": "Define CAA records restricting issuance (e.g., '0 issue letsencrypt.org', '0 issue digicert.com').",
+                "mitre_technique": "T1584.004"
             }
         else:
             finding = {
@@ -101,22 +101,21 @@ class DNSZoneSentinel:
                 "status": "PASS",
                 "severity": "LOW",
                 "details": f"CAA records configured: {', '.join(caa_records)}",
-                "remediation": "Periodically review authorized Certificate Authorities.",
-                "mitre_technique": "T1596.002"
+                "remediation": "Periodically review authorized CA issuers.",
+                "mitre_technique": "T1584.004"
             }
         self.findings.append(finding)
         return finding
 
-    def audit_dnssec(self, nsec_records: List[str]) -> Dict[str, Any]:
-        """Audits DNSSEC zone records for NSEC zone walking exposure."""
-        has_nsec = any("nsec" in r.lower() and "nsec3" not in r.lower() for r in nsec_records)
-        if has_nsec:
+    def audit_dnssec_zone_walking(self, nsec_present: bool, nsec3_present: bool) -> Dict[str, Any]:
+        """Audits zone walking vulnerability via legacy NSEC DNS records."""
+        if nsec_present and not nsec3_present:
             finding = {
                 "check": "DNSSEC Zone Walking Vulnerability",
-                "status": "CRITICAL",
+                "status": "FAIL",
                 "severity": "HIGH",
-                "details": "NSEC record present without NSEC3 hashing. Attackers can map entire internal DNS zone via authenticated denial-of-existence walking.",
-                "remediation": "Upgrade DNSSEC configuration to NSEC3 with randomized salt to prevent zone enumeration.",
+                "details": "Legacy NSEC records present without NSEC3 salt/iterations. Adversaries can map entire DNS zone via zone-walking queries.",
+                "remediation": "Upgrade DNSSEC from NSEC to salted NSEC3 with opt-out flags.",
                 "mitre_technique": "T1590.002"
             }
         else:
@@ -124,8 +123,8 @@ class DNSZoneSentinel:
                 "check": "DNSSEC Zone Walking Vulnerability",
                 "status": "PASS",
                 "severity": "LOW",
-                "details": "DNSSEC zone uses NSEC3 hashed records or does not leak raw plaintext zone boundaries.",
-                "remediation": "Ensure cryptographic rollover keys (KSK/ZSK) are rotated according to policy.",
+                "details": "Zone walking mitigated via NSEC3 cryptographic hashing or managed DNS protection.",
+                "remediation": "Maintain current DNSSEC configuration.",
                 "mitre_technique": "T1590.002"
             }
         self.findings.append(finding)

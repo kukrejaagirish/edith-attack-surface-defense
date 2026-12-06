@@ -1,0 +1,80 @@
+{
+  "target_domain": "fintech-global-mesh.com",
+  "organization": "FinTech Global Mesh Ltd (BFSI Multi-Cloud Perimeter)",
+  "ct_certificates": [
+    {
+      "domain": "dev-payment.fintech-global-mesh.com",
+      "issuer": "Let's Encrypt Authority X3",
+      "valid_until": "2027-04-10T12:00:00Z",
+      "sans": ["dev-payment.fintech-global-mesh.com", "internal-auth.fintech-global-mesh.com"]
+    },
+    {
+      "domain": "vpn-legacy.fintech-global-mesh.com",
+      "issuer": "untrusted_root_corp_internal",
+      "valid_until": "2026-11-01T08:00:00Z",
+      "sans": ["vpn-legacy.fintech-global-mesh.com"]
+    },
+    {
+      "domain": "*.internal.fintech-global-mesh.com",
+      "issuer": "DigiCert Global Root CA",
+      "valid_until": "2027-09-15T00:00:00Z",
+      "sans": ["*.internal.fintech-global-mesh.com", "fintech-global-mesh.com"]
+    },
+    {
+      "domain": "api-v1.fintech-global-mesh.com",
+      "issuer": "DigiCert Global Root CA",
+      "valid_until": "2027-08-20T00:00:00Z",
+      "sans": ["api-v1.fintech-global-mesh.com"]
+    }
+  ],
+  "cname_records": [
+    {
+      "subdomain": "static-assets.fintech-global-mesh.com",
+      "cname": "fintech-static-assets.s3.amazonaws.com",
+      "body_snippet": "<?xml version=\"1.0\" encoding=\"UTF-8\"?><Error><Code>NoSuchBucket</Code><Message>The specified bucket does not exist</Message><BucketName>fintech-static-assets</BucketName></Error>",
+      "http_status": 404
+    },
+    {
+      "subdomain": "developer-docs.fintech-global-mesh.com",
+      "cname": "fintechmesh.github.io",
+      "body_snippet": "<html><head><title>404 Not Found</title></head><body><h1>404</h1><p>There isn't a GitHub Pages site here.</p></body></html>",
+      "http_status": 404
+    },
+    {
+      "subdomain": "checkout.fintech-global-mesh.com",
+      "cname": "cloudflare.net",
+      "body_snippet": "OK",
+      "http_status": 200
+    }
+  ],
+  "host_evaluations": [
+    {
+      "host": "perimeter-gateway-01.fintech-global-mesh.com",
+      "open_ports": [9200, 6379, 5601, 443],
+      "exposed_paths": [
+        {
+          "path": "/.git/HEAD",
+          "status": 200,
+          "snippet": "ref: refs/heads/production\n"
+        },
+        {
+          "path": "/.env",
+          "status": 200,
+          "snippet": "DB_PASSWORD=MockProdSecret2026_REDACTED AWS_ACCESS_KEY=MOCK_EXPOSURE_KEY_DEMO_7EXAMPLE"
+        },
+        {
+          "path": "/swagger.json",
+          "status": 200,
+          "snippet": "{\"swagger\":\"2.0\",\"info\":{\"title\":\"Core Payment Gateway API\",\"version\":\"3.2.0\"}}"
+        }
+      ]
+    }
+  ],
+  "dns_records": {
+    "dmarc": "v=DMARC1; p=none; sp=none; rua=mailto:dmarc-reports@fintech-global-mesh.com",
+    "spf": "v=spf1 include:_spf.google.com include:sendgrid.net ?all",
+    "caa": [],
+    "nsec_present": true,
+    "nsec3_present": false
+  }
+}
