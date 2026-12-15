@@ -1,0 +1,49 @@
+name: Sync README screenshots
+
+on:
+  push:
+    paths:
+      - '.github/workflows/sync-screenshots.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  sync:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Download terminal screenshots
+        run: |
+          set -euo pipefail
+          mkdir -p docs/images
+          curl -fsSL -o docs/images/edith_ct_watchdog.png "https://airtap.ai/files/blob_qUxq3V54jfeWxH0fFq4gAXwfbm5h/edith_ct_watchdog.png"
+          curl -fsSL -o docs/images/edith_subdomain_takeover.png "https://airtap.ai/files/blob_Y1Wo0d3c9ZehxQ7UI5tKcGGPeP6b/edith_subdomain_takeover.png"
+          curl -fsSL -o docs/images/edith_perimeter_ports.png "https://airtap.ai/files/blob_8VUV1JsP9XkiJVFWB0uOaJPLFdtw/edith_perimeter_ports.png"
+          curl -fsSL -o docs/images/edith_executive_scorecard.png "https://airtap.ai/files/blob_eFDjEbhCIcfC14A0hKFuHawI77sz/edith_executive_scorecard.png"
+          file docs/images/*.png
+          ls -l docs/images
+
+      - name: Verify PNG files
+        run: |
+          set -euo pipefail
+          for f in docs/images/*.png; do
+            head -c 8 "$f" | od -An -tx1 | tr -d ' \n' | grep -q '^89504e470d0a1a0a$' || { echo "not a PNG: $f"; exit 1; }
+          done
+          echo "All files are valid PNGs"
+
+      - name: Commit screenshots
+        run: |
+          set -euo pipefail
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add docs/images
+          if git diff --cached --quiet; then
+            echo "Nothing to commit"
+          else
+            git commit -m "docs: add terminal screenshots to docs/images"
+            git push
+          fi
