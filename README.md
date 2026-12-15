@@ -81,19 +81,19 @@ Modern enterprise attack surfaces are highly dynamic, sprawling across multi-clo
 > **GitHub Navigation Notice:** All terminal captures below are committed directly to this repository under `docs/images/` and wrapped with internal section anchors. Clicking any operational capture keeps you inside this repository without external redirects.
 
 ### 1. Phase 01: Certificate Transparency Log Streaming & Shadow IT Discovery
-[![Phase 01: CT Log Streaming & Shadow IT Watchdog](https://airtap.ai/files/blob_qUxq3V54jfeWxH0fFq4gAXwfbm5h/edith_ct_watchdog.png)](https://github.com/kukrejaagirish/edith-attack-surface-defense#-operational-telemetry--attack-surface-recon-scorecards)
+[![Phase 01: CT Log Streaming & Shadow IT Watchdog](docs/images/edith_ct_watchdog.png)](https://github.com/kukrejaagirish/edith-attack-surface-defense#-operational-telemetry--attack-surface-recon-scorecards)
 *Real-time CT log ingestion mapping shadow staging subdomains (`dev-payment`, `vpn-legacy`), wildcard sprawl (`*.internal`), and expired untrusted CAs.*
 
 ### 2. Phase 02: Dangling DNS & Subdomain Takeover Choke Point Audit
-[![Phase 02: Dangling DNS Subdomain Takeover Sentinel](https://airtap.ai/files/blob_Y1Wo0d3c9ZehxQ7UI5tKcGGPeP6b/edith_subdomain_takeover.png)](https://github.com/kukrejaagirish/edith-attack-surface-defense#-operational-telemetry--attack-surface-recon-scorecards)
+[![Phase 02: Dangling DNS Subdomain Takeover Sentinel](docs/images/edith_subdomain_takeover.png)](https://github.com/kukrejaagirish/edith-attack-surface-defense#-operational-telemetry--attack-surface-recon-scorecards)
 *Deterministic identification of orphaned CNAME records pointing to unclaimed AWS S3 buckets (`NoSuchBucket`) and GitHub Pages ready for hostile takeover.*
 
 ### 3. Phase 03: Perimeter Port & Exposed Sensitive Endpoint Hunter
-[![Phase 03: Perimeter Port & Sensitive Endpoint Hunter](https://airtap.ai/files/blob_8VUV1JsP9XkiJVFWB0uOaJPLFdtw/edith_perimeter_ports.png)](https://github.com/kukrejaagirish/edith-attack-surface-defense#-operational-telemetry--attack-surface-recon-scorecards)
+[![Phase 03: Perimeter Port & Sensitive Endpoint Hunter](docs/images/edith_perimeter_ports.png)](https://github.com/kukrejaagirish/edith-attack-surface-defense#-operational-telemetry--attack-surface-recon-scorecards)
 *Deep perimeter probe exposing unauthenticated Elasticsearch (9200), Redis (6379), exposed Git source code (`/.git/HEAD`), and production environment secrets (`/.env`).*
 
 ### 4. Phase 04 & 05: Executive Attack Surface Risk Scorecard & Compliance Matrix
-[![Phase 04 & 05: Executive Risk Scorecard & Compliance](https://airtap.ai/files/blob_eFDjEbhCIcfC14A0hKFuHawI77sz/edith_executive_scorecard.png)](https://github.com/kukrejaagirish/edith-attack-surface-defense#-operational-telemetry--attack-surface-recon-scorecards)
+[![Phase 04 & 05: Executive Risk Scorecard & Compliance](docs/images/edith_executive_scorecard.png)](https://github.com/kukrejaagirish/edith-attack-surface-defense#-operational-telemetry--attack-surface-recon-scorecards)
 *Executive quantitative scorecard detailing External Exposure Index (EEI™ 100/100, Grade F), regulatory non-compliance, and prioritized remediation actions.*
 
 ---
